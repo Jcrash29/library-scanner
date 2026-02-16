@@ -8,8 +8,6 @@ import com.example.myapplication.databinding.ActivityViewBooksBinding
 import com.example.myapplication.ui.main.BookAdapter
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.example.myapplication.ui.viewmodel.BookViewModelFactory
-import entities.BookSubjectCrossRef
-import entities.Subject
 
 class ViewBooksActivity : AppCompatActivity() {
     private lateinit var binding: ActivityViewBooksBinding

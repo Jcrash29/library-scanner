@@ -23,8 +23,6 @@ import com.example.myapplication.ui.main.BookAdapter
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.example.myapplication.ui.viewmodel.BookViewModelFactory
 import entities.BookEntry
-import entities.BookSubjectCrossRef
-import entities.Subject
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
@@ -80,9 +78,9 @@ class HomeFragment : Fragment() {
         }
 
         bookViewModel.filteredBooks.observe(viewLifecycleOwner) { books ->
-            println("HomeFragment Observed books: ${books.size}")
-            val bookEntries = books.map { it.book }.sortedBy { it.title.lowercase() }
-            bookAdapter.submitList(bookEntries)
+//            println("HomeFragment Observed books: ${books.size}")
+//            val bookEntries = books.map { it.book }.sortedBy { it.title.lowercase() }
+//            bookAdapter.submitList(bookEntries)
         }
 
         ItemTouchHelper(itemTouchHelperCallback).attachToRecyclerView(binding.recyclerView)
@@ -140,16 +138,14 @@ class HomeFragment : Fragment() {
             lccn = "",
             location = "",
             isbn = "",
-            url = ""
+            url = "",
+            topSubject = "top",
+            middleSubject = "middle",
+            bottomSubject = "bottom",
+            subjects = emptyList()
         )
         lifecycleScope.launch {
             val bookId = bookViewModel.addBook(newBook).toInt() // Add to database
-            val subjects: List<Subject> = emptyList() // No subjects for new book
-            subjects.forEach { subject ->
-                bookViewModel.insertSubject(subject)
-                linkSubjectsToBook(bookId, subjects)
-            }
-
             val intent = Intent(requireContext(), BookDetails::class.java).apply {
                 putExtra("bookId", bookId)
             }
@@ -158,68 +154,60 @@ class HomeFragment : Fragment() {
     }
 
     private fun showSelectSubjectDialog() {
-        lifecycleScope.launch {
-            // Fetch existing subjects from the database
-            val existingSubjects = bookViewModel.getAllSubjects()
-
-            // Convert to an array for the dialog
-            val subjectNames = existingSubjects.map { it.subjectName }.toMutableList()
-            val selectedSubjects = MutableList(subjectNames.size) { false }
-
-            // Create a custom layout with a scrollable ListView
-            val listView = ListView(requireContext()).apply {
-                adapter = ArrayAdapter(
-                    requireContext(),
-                    android.R.layout.simple_list_item_multiple_choice,
-                    subjectNames
-                )
-                choiceMode = ListView.CHOICE_MODE_MULTIPLE
-                for (i in selectedSubjects.indices) {
-                    setItemChecked(i, selectedSubjects[i])
-                }
-                setOnItemClickListener { _, _, position, _ ->
-                    selectedSubjects[position] = !selectedSubjects[position]
-                }
-            }
-
-            AlertDialog.Builder(requireContext())
-                .setTitle("Filter Books by Subject")
-                .setView(listView) // Set the scrollable ListView as the dialog content
-                .setPositiveButton("Filter") { _, _ ->
-                    // Add selected subjects to the adapter
-                    val newSubjects = subjectNames.filterIndexed { index, _ -> selectedSubjects[index] }
-                    // Turn the subjects into a list of strings
-                    val subjectsList = newSubjects.map { it.toString() }
-                    println("Selected subjects: $subjectsList")
-                    bookViewModel.filterBooks(subjectsList)
-
-                    updateFilteredBooks()
-
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
-        }
+//        lifecycleScope.launch {
+//            // Fetch existing subjects from the database
+//            val existingSubjects = bookViewModel.getAllSubjects()
+//
+//            // Convert to an array for the dialog
+//            val subjectNames = existingSubjects.map { it.subjectName }.toMutableList()
+//            val selectedSubjects = MutableList(subjectNames.size) { false }
+//
+//            // Create a custom layout with a scrollable ListView
+//            val listView = ListView(requireContext()).apply {
+//                adapter = ArrayAdapter(
+//                    requireContext(),
+//                    android.R.layout.simple_list_item_multiple_choice,
+//                    subjectNames
+//                )
+//                choiceMode = ListView.CHOICE_MODE_MULTIPLE
+//                for (i in selectedSubjects.indices) {
+//                    setItemChecked(i, selectedSubjects[i])
+//                }
+//                setOnItemClickListener { _, _, position, _ ->
+//                    selectedSubjects[position] = !selectedSubjects[position]
+//                }
+//            }
+//
+//            AlertDialog.Builder(requireContext())
+//                .setTitle("Filter Books by Subject")
+//                .setView(listView) // Set the scrollable ListView as the dialog content
+//                .setPositiveButton("Filter") { _, _ ->
+//                    // Add selected subjects to the adapter
+//                    val newSubjects = subjectNames.filterIndexed { index, _ -> selectedSubjects[index] }
+//                    // Turn the subjects into a list of strings
+//                    val subjectsList = newSubjects.map { it.toString() }
+//                    println("Selected subjects: $subjectsList")
+//                    bookViewModel.filterBooks(subjectsList)
+//
+//                    updateFilteredBooks()
+//
+//                }
+//                .setNegativeButton("Cancel", null)
+//                .show()
+//        }
     }
 
     private fun updateFilteredBooks() {
         bookViewModel.filteredBooks.observe(viewLifecycleOwner) { books ->
             println("Filtered books: ${books.size}")
             books.forEach { book ->
-                println("Book: ${book.book.title}, Subjects: ${book.subjects.joinToString { it.subjectName }}")
+                println("Book: ${book.title}, Subjects: ${book.subjects.joinToString()}")
             }
-            val bookEntries = books.map { it.book }.sortedBy { it.title.lowercase() } // Sort by title
+            val bookEntries = books.sortedBy { it.title.lowercase() }
             bookAdapter.submitList(bookEntries) // Update the adapter with filtered books
             bookAdapter.notifyDataSetChanged()
         }
     }
-
-    suspend fun linkSubjectsToBook(bookId: Int, subjects: List<Subject>) {
-        val refs = subjects.map { subject ->
-            BookSubjectCrossRef(bookId = bookId, subjectName = subject.subjectName)
-        }
-        bookViewModel.insertCrossRefs(refs)  // Again, use `@Insert(onConflict = IGNORE)`
-    }
-
 
     override fun onDestroyView() {
         super.onDestroyView()

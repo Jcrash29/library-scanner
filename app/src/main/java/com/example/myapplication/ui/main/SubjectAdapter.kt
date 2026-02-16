@@ -1,70 +1,40 @@
 package com.example.myapplication.ui.main
 
 import android.view.LayoutInflater
-import androidx.recyclerview.widget.RecyclerView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.R
-import com.example.myapplication.ui.viewmodel.BookViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import dao.SubjectUsage
 
-
-class SubjectsAdapter(private val subjects: MutableList<String>,
-                      private val bookViewModel: BookViewModel
-) :
-    RecyclerView.Adapter<SubjectsAdapter.SubjectViewHolder>() {
-
-    private var onItemClickListener: ((String) -> Unit)? = null
-
-    fun setOnItemClickListener(listener: (String) -> Unit) {
-        onItemClickListener = listener
-    }
+class SubjectsAdapter(
+    private val subjects: MutableList<SubjectUsage>,
+    private val onItemClick: (String) -> Unit
+) : RecyclerView.Adapter<SubjectsAdapter.SubjectViewHolder>() {
 
     inner class SubjectViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val subjectTextView: TextView = itemView.findViewById(R.id.subjectTextView)
-        val numberOfBooks: TextView = itemView.findViewById(R.id.numberOfBooksTextView)
-        init {
+        private val subjectTextView: TextView = itemView.findViewById(R.id.subjectTextView)
+        private val numberOfBooksTextView: TextView = itemView.findViewById(R.id.numberOfBooksTextView)
+
+        fun bind(subjects : SubjectUsage) {
+            subjectTextView.text = subjects.subjectName
+            numberOfBooksTextView.text = subjects.count.toString()
             itemView.setOnClickListener {
-                val position = getBindingAdapterPosition()
-                if (position != RecyclerView.NO_POSITION) {
-                    onItemClickListener?.invoke(subjects[position])
-                }
+                onItemClick(subjects.subjectName)
             }
         }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubjectViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_subject, parent, false)
+            .inflate(R.layout.item_subject, parent, false) // Use item_subject.xml here
         return SubjectViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: SubjectViewHolder, position: Int) {
-        holder.subjectTextView.text = subjects[position]
-        holder.numberOfBooks.text = "Loading..."
-        // set the numberOfBooks to the number of books associated with the subject
-        CoroutineScope(Dispatchers.Main).launch {
-            val count = bookViewModel.getBooksCountForSubject(subjects[position])
-            println("SubjectsAdapter: Subject ${subjects[position]} has $count books")
-            holder.numberOfBooks.text = "$count"
-        }
+        holder.bind(subjects[position])
     }
 
     override fun getItemCount(): Int = subjects.size
-
-    fun removeItem(position: Int) {
-        subjects.removeAt(position)
-        notifyItemRemoved(position)
-    }
-
-    fun getSubjects(): List<String> {
-        return subjects
-    }
-
-    fun addSubjects(newSubjects: List<String>) {
-        subjects.addAll(newSubjects.filter { it !in subjects }) // Avoid duplicates
-    }
 }

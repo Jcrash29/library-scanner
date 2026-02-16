@@ -5,12 +5,9 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
-import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -23,7 +20,6 @@ import com.example.myapplication.LibraryOfCongressSearch
 import com.example.myapplication.OpenLibrarySearch
 import com.example.myapplication.data.database.BookDatabase
 import com.example.myapplication.data.repository.BookRepository
-import com.example.myapplication.databinding.ActivityMainBinding
 import com.example.myapplication.databinding.FragmentDashboardBinding
 import com.example.myapplication.ui.main.BookAdapter
 import com.example.myapplication.ui.viewmodel.BookViewModel
@@ -31,8 +27,6 @@ import com.example.myapplication.ui.viewmodel.BookViewModelFactory
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import entities.BookEntry
-import entities.BookSubjectCrossRef
-import entities.Subject
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -100,7 +94,7 @@ class DashboardFragment : Fragment() {
                 val bookEntryResult = scan(scanner)
                 bookEntryResult
                     .onSuccess {
-                        val bookId = addBookProcess(it.first, it.second)
+                        val bookId = addBookProcess(it)
 
                         val intent = Intent(requireContext(), BookDetails::class.java).apply {
                             putExtra("bookId", bookId)
@@ -121,7 +115,7 @@ class DashboardFragment : Fragment() {
         }
     }
 
-    private suspend fun addBookProcess(bookEntry: BookEntry, subjects: List<Subject>): Int {
+    private suspend fun addBookProcess(bookEntry: BookEntry): Int {
         println("Entered add book process")
         val isDuplicate = bookViewModel.isDuplicate(bookEntry)
         println("Is duplicate: $isDuplicate")
@@ -140,16 +134,11 @@ class DashboardFragment : Fragment() {
             withContext(Dispatchers.IO) {
                 bookViewModel.addBook(bookEntry)
             }.toInt().also { println("Book added with ID: $it") }
-        }.also {
-            if (it != -1) {
-                insertSubjects(subjects)
-                linkSubjectsToBook(it, subjects)
-            }
         }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class, DelicateCoroutinesApi::class)
-    suspend fun scan(scanner : GmsBarcodeScanner) : Result<Pair<BookEntry, List<Subject>>> {
+    suspend fun scan(scanner : GmsBarcodeScanner) : Result<BookEntry> {
         return suspendCancellableCoroutine { cont ->
             scanner.startScan()
                 .addOnSuccessListener { barCode ->
@@ -165,18 +154,18 @@ class DashboardFragment : Fragment() {
                                         cont.resume(Result.success(bookEntry))
                                     }
                                     .onFailure { e ->
-                                        cont.resume(Result.failure<Pair<BookEntry, List<Subject>>>(e))
+                                        cont.resume(Result.failure<BookEntry>(e))
                                     }
                             }
                     }
                 }
                 .addOnCanceledListener {
-                    cont.resume(Result.failure<Pair<BookEntry, List<Subject>>>(Exception("Scan canceled")))
+                    cont.resume(Result.failure<BookEntry>(Exception("Scan canceled")))
                 }
                 .addOnFailureListener { e ->
                     println("Task failed with an exception")
                     println(e.message)
-                    cont.resume(Result.failure<Pair<BookEntry, List<Subject>>>(e))
+                    cont.resume(Result.failure<BookEntry>(e))
                 }
         }
     }
@@ -194,23 +183,6 @@ class DashboardFragment : Fragment() {
                 }
                 .show()
         }
-    }
-
-    suspend fun insertSubjects(subjects: List<Subject>) {
-        subjects.forEach { subject ->
-            try {
-                bookViewModel.insertSubject(subject)
-            } catch (e: Exception) {
-                Log.e("DB", "Failed to insert subject: ${subject.subjectName}", e)
-            }
-        }
-    }
-
-    suspend fun linkSubjectsToBook(bookId: Int, subjects: List<Subject>) {
-        val refs = subjects.map { subject ->
-            BookSubjectCrossRef(bookId = bookId, subjectName = subject.subjectName)
-        }
-        bookViewModel.insertCrossRefs(refs)  // Again, use `@Insert(onConflict = IGNORE)`
     }
 
     private fun errorFindingBookMsg() {

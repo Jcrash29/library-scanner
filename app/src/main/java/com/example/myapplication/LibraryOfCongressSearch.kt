@@ -1,7 +1,6 @@
 package com.example.myapplication
 
 import entities.BookEntry
-import entities.Subject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
@@ -13,7 +12,7 @@ import java.net.URL
 
 class LibraryOfCongressSearch {
 
-    suspend fun getBook(barCode : String) : Result<Pair<BookEntry, List<Subject>>>
+    suspend fun getBook(barCode : String) : Result<BookEntry>
     {
         println("Task completed successfully")
         println(barCode)
@@ -27,7 +26,7 @@ class LibraryOfCongressSearch {
         return fetchWebpage(fullURL)
     }
 
-    private suspend fun fetchWebpage(url: String) : Result<Pair<BookEntry, List<Subject>>> {
+    private suspend fun fetchWebpage(url: String) : Result<BookEntry> {
         //Get the data from the webpage
         val html = getWebpageHtml(url)
         html
@@ -40,7 +39,7 @@ class LibraryOfCongressSearch {
 
                 val numberOfRecordsText = document.getElementsByTag("zs:numberOfRecords").text()
                 if (numberOfRecordsText == "0") {
-                    return Result.failure<Pair<BookEntry, List<Subject>>>(IllegalStateException("Unable to find record in XML"))
+                    return Result.failure<BookEntry>(IllegalStateException("Unable to find record in XML"))
                 }
 
                 val records = document.getElementsByTag("zs:record")
@@ -52,17 +51,19 @@ class LibraryOfCongressSearch {
                     lccn = extractLCCN(firstRecord),
                     location = "Not Set",
                     isbn = "Not Set", //TODO: set this
-                    url = url
+                    url = url,
+                    topSubject = "top",
+                    middleSubject = "middle",
+                    bottomSubject = "bottom",
+                    subjects = extractSubjects(firstRecord)
                 )
 
-                val subjects = extractSubjects(firstRecord)
-
                 println("Decoded book: ${bookEntry.title}")
-                println("Book Subjects: ${subjects.map { it.subjectName }}")
+                println("Book Subjects: ${bookEntry.subjects}")
 
-                return Result.success(Pair(bookEntry, subjects))
+                return Result.success(bookEntry)
             }
-        return Result.failure<Pair<BookEntry, List<Subject>>>(Exception("Not sure how we got here."))
+        return Result.failure<BookEntry>(Exception("Not sure how we got here."))
 
     }
 
@@ -158,9 +159,9 @@ class LibraryOfCongressSearch {
         return title
     }
 
-    private fun extractSubjects(element: Element): List<Subject> {
+    private fun extractSubjects(element: Element): List<String> {
         val topics = element.select("subject > topic").eachText()
-        return topics.distinct().map { Subject(subjectName = it) }
+        return topics
     }
 
     private fun extractLCCN(element: Element): String {

@@ -8,25 +8,26 @@
     android:layout_height="match_parent"
     tools:context=".BookDetails">
 
+
     <Button
         android:id="@+id/deleteBook"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
-        android:layout_marginStart="51dp"
-        android:layout_marginTop="32dp"
+        android:layout_marginBottom="60dp"
+        android:layout_marginStart="32dp"
         android:text="Delete"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/subjectsRecyclerView" />
+        app:layout_constraintBottom_toBottomOf="parent"/>
 
     <Button
         android:id="@+id/saveBook"
         android:layout_width="wrap_content"
         android:layout_height="48dp"
-        android:layout_marginTop="32dp"
+        android:layout_marginBottom="60dp"
         android:layout_marginEnd="36dp"
         android:text="Save"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/subjectsRecyclerView" />
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <TextView
         android:id="@+id/textView"
@@ -74,17 +75,17 @@
         app:layout_constraintStart_toEndOf="@+id/textView2"
         app:layout_constraintTop_toBottomOf="@+id/titleTextBox" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/subjectsRecyclerView"
-        android:layout_width="288dp"
-        android:layout_height="325dp"
-        android:layout_marginStart="48dp"
-        android:layout_marginTop="64dp"
-        android:background="@drawable/border"
-        android:orientation="vertical"
-        android:padding="8dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/authorTextBox" />
+<!--    <androidx.recyclerview.widget.RecyclerView-->
+<!--        android:id="@+id/subjectsRecyclerView"-->
+<!--        android:layout_width="288dp"-->
+<!--        android:layout_height="325dp"-->
+<!--        android:layout_marginStart="48dp"-->
+<!--        android:layout_marginTop="64dp"-->
+<!--        android:background="@drawable/border"-->
+<!--        android:orientation="vertical"-->
+<!--        android:padding="8dp"-->
+<!--        app:layout_constraintStart_toStartOf="parent"-->
+<!--        app:layout_constraintTop_toBottomOf="@+id/authorTextBox" />-->
 
     <TextView
         android:id="@+id/textView7"
@@ -97,17 +98,68 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/authorTextBox" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/addSubjectButton"
+    <TextView
+        android:id="@+id/topSubjectTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="end|bottom"
-        android:layout_margin="16dp"
-        android:layout_marginEnd="8dp"
-        android:layout_marginBottom="8dp"
-        android:contentDescription="Add Subject"
-        android:src="@android:drawable/ic_input_add"
-        app:layout_constraintBottom_toBottomOf="@+id/subjectsRecyclerView"
-        app:layout_constraintEnd_toEndOf="@+id/subjectsRecyclerView" />
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="32dp"
+        android:text="Top"
+        android:textSize="24sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textView7"/>
+
+    <TextView
+        android:id="@+id/middleSubjectTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="32dp"
+        android:text="Middle"
+        android:textSize="24sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/topSubjectTextView"/>
+
+    <TextView
+        android:id="@+id/bottomSubjectTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="32dp"
+        android:text="Bottom"
+        android:textSize="24sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/middleSubjectTextView"/>
+
+    <Button
+        android:id="@+id/topSubjectButton"
+        android:layout_width="245dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginStart="90dp"
+        android:text="Button"
+        app:layout_constraintStart_toStartOf="@+id/topSubjectTextView"
+        app:layout_constraintTop_toTopOf="@+id/topSubjectTextView" />
+
+
+    <Button
+        android:id="@+id/middleSubjectButton"
+        android:layout_width="245dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginStart="90dp"
+        android:text="Button"
+        app:layout_constraintStart_toStartOf="@+id/middleSubjectTextView"
+        app:layout_constraintTop_toTopOf="@+id/middleSubjectTextView" />
+
+    <Button
+        android:id="@+id/bottomSubjectButton"
+        android:layout_width="245dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginStart="90dp"
+        android:text="Button"
+        app:layout_constraintStart_toStartOf="@+id/bottomSubjectTextView"
+        app:layout_constraintTop_toTopOf="@+id/bottomSubjectTextView" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

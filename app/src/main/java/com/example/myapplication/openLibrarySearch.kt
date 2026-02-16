@@ -1,25 +1,24 @@
 package com.example.myapplication
 
 import entities.BookEntry
-import entities.Subject
 import org.json.JSONObject
 import java.net.URL
 
 class OpenLibrarySearch {
 
     // Get the bookEntry and subjects from the openLibrary website
-    fun getBook(barCode: String): Result<Pair<BookEntry, List<Subject>>> {
+    fun getBook(barCode: String): Result<BookEntry> {
         return try {
             val websiteURL = generateURL(barCode)
             println("OpenLibrarySearch URL: $websiteURL")
-            val jsonResponse = URL(websiteURL).readText()
-
-            if (wasNoBookFound(jsonResponse)) {
-                return Result.failure(Exception("No book found"))
+            val jsonResponse = try {
+                URL(websiteURL).readText()
+            } catch (e: Exception) {
+                println("Error fetching data from URL: ${e.message}")
+                return Result.failure(Exception("Network error: Unable to fetch data"))
             }
 
-            if (jsonResponse.isEmpty()) {
-                println("Error: JSON response is empty or invalid.")
+            if (wasNoBookFound(jsonResponse)) {
                 return Result.failure(Exception("No book found"))
             }
 
@@ -31,7 +30,11 @@ class OpenLibrarySearch {
                 lccn = "unknown",
                 location = "Unknown",
                 isbn = barCode,
-                url = websiteURL
+                url = websiteURL,
+                topSubject = "top",
+                middleSubject = "middle",
+                bottomSubject = "bottom",
+                subjects = getSubjects(jsonResponse)
             )
 
             println("Decoded book from OpenLibrary: ${bookEntry.title} by ${bookEntry.author}")
@@ -39,12 +42,10 @@ class OpenLibrarySearch {
               return Result.failure(Exception("No book found"))
             }
 
-            val subjects = getSubjects(jsonResponse)
-            println("Found ${subjects.size} subjects")
-            val outputBook = Pair( bookEntry, subjects)
             Result.success(
-                outputBook
+                bookEntry
             )
+
         } catch (e: Exception) {
             Result.failure(e) // Return the exception as a failure result
         }
@@ -124,7 +125,7 @@ class OpenLibrarySearch {
     }
 
     // Parse the JSON response to get the subjects
-    private fun getSubjects(jsonResponse: String): List<Subject> {
+    private fun getSubjects(jsonResponse: String): List<String> {
         println("OpenLibrarySearch: Parsing subjects from JSON response")
         return try {
             val jsonObject = JSONObject(jsonResponse)
@@ -136,10 +137,11 @@ class OpenLibrarySearch {
                         println("Found subject field in the first document")
                         val subjectsArray = firstDoc.getJSONArray("subject")
                         println("Subjects array length: ${subjectsArray.length()}")
-                        (0 until subjectsArray.length())
-                            .map { subjectsArray.getString(it).trim() }
-                            .filter { it.isNotEmpty() }
-                            .map { Subject(it) }
+                        val subjectsList = mutableListOf<String>()
+                        for (i in 0 until subjectsArray.length()) {
+                            subjectsList.add(subjectsArray.getString(i))
+                        }
+                        subjectsList
                     } else {
                         println("No subject field found in the first document")
                         emptyList()

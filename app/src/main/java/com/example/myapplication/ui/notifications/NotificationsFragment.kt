@@ -18,8 +18,6 @@ import com.example.myapplication.databinding.FragmentNotificationsBinding
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.example.myapplication.ui.viewmodel.BookViewModelFactory
 import entities.BookEntry
-import entities.BookSubjectCrossRef
-import entities.Subject
 import kotlinx.coroutines.launch
 import java.io.*
 
@@ -58,9 +56,9 @@ class NotificationsFragment : Fragment() {
                 writer.write("")
                 writer.newLine()
                 for (book in books) {
-                    writer.write("${book.book.title}\t${book.book.author}\t${book.book.lccn}\t${book.book.isbn}\t${book.book.url}\t${book.book.location}\t")
-                    val subjects = book.subjects.joinToString(";") { it.subjectName }
-                    writer.write("[${subjects}]")
+                    writer.write("${book.title}\t${book.author}\t${book.lccn}\t${book.isbn}\t${book.url}\t${book.location}\t")
+                    writer.write("[${book.subjects}]")
+                    writer.write("\t${book.topSubject}\t${book.middleSubject}\t${book.bottomSubject}")
                     writer.newLine()
                 }
             } catch (e: IOException) {
@@ -142,6 +140,9 @@ class NotificationsFragment : Fragment() {
                         val location = data[5]
                         val subjectsString = if (data.size > 6) data[6].removeSurrounding("[", "]") else ""
                         val subjectsList = subjectsString.split(";").map { it.trim() }.filter { it.isNotEmpty() }
+                        val topSubject = data[7] ?: "top"
+                        val middleSubject = data[8] ?: "middle"
+                        val bottomSubject = data[9] ?: "bottom"
 
                         lifecycleScope.launch {
 
@@ -151,20 +152,13 @@ class NotificationsFragment : Fragment() {
                                 lccn = lccn,
                                 location = location,
                                 isbn = isbn,
-                                url = url
+                                url = url,
+                                topSubject = topSubject,
+                                middleSubject = middleSubject,
+                                bottomSubject = bottomSubject,
+                                subjects = subjectsList
                             )
                             val isDuplicate = bookViewModel.isDuplicate(newBook)
-                            if(!isDuplicate) {
-                                val bookId = bookViewModel.addBook(newBook).toInt()
-                                subjectsList.forEach { subjectName ->
-                                    val subject = Subject(subjectName)
-                                    bookViewModel.insertSubject(subject)
-                                }
-                                val refs = subjectsList.map { subject ->
-                                    BookSubjectCrossRef(bookId = bookId, subjectName = subject)
-                                }
-                                bookViewModel.insertCrossRefs(refs)
-                            }
                         }
                     }
                     reader.close()

@@ -14,5 +14,9 @@ data class BookEntry(
     val lccn: String,
     val location: String,
     val isbn: String,
-    val url: String
+    val url: String,
+    val topSubject: String,
+    val middleSubject: String,
+    val bottomSubject: String,
+    val subjects: List<String> = emptyList()
 ) : Parcelable
