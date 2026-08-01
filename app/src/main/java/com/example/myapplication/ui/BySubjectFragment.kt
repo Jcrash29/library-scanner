@@ -54,23 +54,22 @@ class BySubjectFragment : Fragment() {
             // Navigate to the main screen with the selected filter
             println("About to navigate to main screen with filter: $subjectCategory")
             // Top subject is the first line of subjectCategory, middle subject is the second line, and bottom subject is the third line
-            val topSubject = subjectCategory.lines().getOrNull(0)?: ""
-            var middleSubject = subjectCategory.lines().getOrNull(1) ?: ""
-            var bottomSubject = subjectCategory.lines().getOrNull(2) ?: ""
+            val topSubject = subjectCategory.lines().getOrNull(0)?.trim().orEmpty().ifEmpty { "NONE" }
+            val middleSubject = subjectCategory.lines().getOrNull(1)?.trim().orEmpty().ifEmpty { "NONE" }
+            val bottomSubject = subjectCategory.lines().getOrNull(2)?.trim().orEmpty().ifEmpty { "NONE" }
 
-            if(middleSubject != "")
-            {
-                middleSubject = middleSubject.trim()
-            }
-            if(bottomSubject != "")
-            {
-                bottomSubject = bottomSubject.trim()
+            // Persist clicked subjects so they restore in spinners on next open
+            sharedPreferences.edit().apply {
+                putString("lastTopSubject", topSubject)
+                putString("lastMiddleSubject", middleSubject)
+                putString("lastBottomSubject", bottomSubject)
+                apply()
             }
 
             findNavController().navigate(R.id.navigation_home, Bundle().apply {
-                putString("filterTop", topSubject)
-                putString("filterMiddle", middleSubject)
-                putString("filterBottom", bottomSubject)
+                if (topSubject != "NONE") putString("filterTop", topSubject)
+                if (middleSubject != "NONE") putString("filterMiddle", middleSubject)
+                if (bottomSubject != "NONE") putString("filterBottom", bottomSubject)
             })
         }
 
@@ -96,6 +95,10 @@ class BySubjectFragment : Fragment() {
             }
 
             findNavController().navigate(R.id.navigation_home, bundle)
+        }
+
+        binding.clearFiltersButton.setOnClickListener {
+            clearSubjectFilters()
         }
 
         // Set up RecyclerView
@@ -193,7 +196,18 @@ class BySubjectFragment : Fragment() {
         groupedSubjectsAdapter.updateGroupedSubjects(displayList)
     }
 
+    private fun clearSubjectFilters() {
+        binding.spinnerTopSubjectFilter.setSelection(0)
+        binding.spinnerMiddleSubjectFilter.setSelection(0)
+        binding.BottomSubjectFilter.setSelection(0)
 
+        sharedPreferences.edit().apply {
+            putString("lastTopSubject", "NONE")
+            putString("lastMiddleSubject", "NONE")
+            putString("lastBottomSubject", "NONE")
+            apply()
+        }
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()

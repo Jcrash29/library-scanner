@@ -12,6 +12,7 @@ import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import com.example.myapplication.BookDetails
 import com.example.myapplication.data.database.BookDatabase
 import com.example.myapplication.data.repository.BookRepository
 import com.example.myapplication.databinding.FragmentNotificationsBinding
@@ -46,7 +47,34 @@ class NotificationsFragment : Fragment() {
             importFromTSV()
         }
 
+        binding.addBookButton.setOnClickListener {
+            addManualBook()
+        }
+
         return root
+    }
+
+    private fun addManualBook() {
+        val newBook = BookEntry(
+            title = "",
+            author = "",
+            lccn = "",
+            location = "",
+            isbn = "",
+            url = "",
+            topSubject = "top",
+            middleSubject = "middle",
+            bottomSubject = "bottom",
+            subjects = emptyList()
+        )
+
+        lifecycleScope.launch {
+            val bookId = bookViewModel.addBook(newBook).toInt()
+            val intent = Intent(requireContext(), BookDetails::class.java).apply {
+                putExtra("bookId", bookId)
+            }
+            startActivity(intent)
+        }
     }
 
     private fun writeTSVFile(file: File) {

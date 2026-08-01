@@ -1,6 +1,8 @@
 package com.example.myapplication.ui.home
 
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,10 +14,12 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.BookDetails
+import com.example.myapplication.R
 import com.example.myapplication.data.database.BookDatabase
 import com.example.myapplication.data.repository.BookRepository
 import com.example.myapplication.databinding.FragmentHomeBinding
@@ -28,6 +32,10 @@ import kotlinx.coroutines.launch
 class HomeFragment : Fragment() {
 
     private lateinit var bookAdapter: BookAdapter
+    private lateinit var sharedPreferences: SharedPreferences
+    private var currentFilterTop = ""
+    private var currentFilterMiddle = ""
+    private var currentFilterBottom = ""
 
     private val bookViewModel: BookViewModel by viewModels {
         BookViewModelFactory(BookRepository(BookDatabase.getDatabase(requireContext()).bookDao()))
@@ -50,19 +58,14 @@ class HomeFragment : Fragment() {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         val root: View = binding.root
 
-        // Get the bookId from the intent extras, if available
-        val filterTop = arguments?.getString("filterTop") ?: ""
-        val filterBottom = arguments?.getString("filterBottom") ?: ""
-        val filterMiddle = arguments?.getString("filterMiddle") ?: ""
-        if (filterTop.isNotEmpty() || filterMiddle.isNotEmpty() || filterBottom.isNotEmpty()){
-            println("HomeFragment: Filters passed in: $filterTop, $filterMiddle, $filterBottom")
-            bookViewModel.filterBooks(filterTop, filterMiddle, filterBottom)
-        }
-        else
-        {
-            println("HomeFragment: No filter passed in, showing all books")
-            bookViewModel.filterBooks("","", "") // Show all books
-        }
+        sharedPreferences = requireContext().getSharedPreferences("SubjectPreferences", Context.MODE_PRIVATE)
+
+        currentFilterTop = savedInstanceState?.getString("filterTop") ?: arguments?.getString("filterTop") ?: ""
+        currentFilterMiddle = savedInstanceState?.getString("filterMiddle") ?: arguments?.getString("filterMiddle") ?: ""
+        currentFilterBottom = savedInstanceState?.getString("filterBottom") ?: arguments?.getString("filterBottom") ?: ""
+
+        applyCurrentFilters()
+        updateFilterSummary()
 
         bookAdapter = BookAdapter { selectedBook, position ->
             val intent = Intent(requireContext(), BookDetails::class.java).apply {
@@ -89,7 +92,15 @@ class HomeFragment : Fragment() {
 
         binding.filterBookButton.setOnClickListener {
             println("Filter Book Button Clicked")
-            showSelectSubjectDialog()
+            openFilterScreen()
+        }
+
+        binding.clearFiltersButton.setOnClickListener {
+            clearFilters()
+        }
+
+        binding.modifyFiltersButton.setOnClickListener {
+            openFilterScreen()
         }
 
         return root
@@ -192,6 +203,50 @@ class HomeFragment : Fragment() {
 //        }
     }
 
+    private fun applyCurrentFilters() {
+        if (currentFilterTop.isNotEmpty() || currentFilterMiddle.isNotEmpty() || currentFilterBottom.isNotEmpty()) {
+            println("HomeFragment: Filters passed in: $currentFilterTop, $currentFilterMiddle, $currentFilterBottom")
+        } else {
+            println("HomeFragment: No filter passed in, showing all books")
+        }
+
+        bookViewModel.filterBooks(currentFilterTop, currentFilterMiddle, currentFilterBottom)
+    }
+
+    private fun updateFilterSummary() {
+        binding.currentFiltersValue.text = listOf(
+            "Top: ${currentFilterTop.ifEmpty { "NONE" }}",
+            "Middle: ${currentFilterMiddle.ifEmpty { "NONE" }}",
+            "Bottom: ${currentFilterBottom.ifEmpty { "NONE" }}"
+        ).joinToString("\n")
+
+        val hasActiveFilters = currentFilterTop.isNotEmpty() ||
+            currentFilterMiddle.isNotEmpty() ||
+            currentFilterBottom.isNotEmpty()
+
+        binding.clearFiltersButton.isEnabled = hasActiveFilters
+    }
+
+    private fun clearFilters() {
+        currentFilterTop = ""
+        currentFilterMiddle = ""
+        currentFilterBottom = ""
+
+        sharedPreferences.edit().apply {
+            putString("lastTopSubject", "NONE")
+            putString("lastMiddleSubject", "NONE")
+            putString("lastBottomSubject", "NONE")
+            apply()
+        }
+
+        applyCurrentFilters()
+        updateFilterSummary()
+    }
+
+    private fun openFilterScreen() {
+        findNavController().navigate(R.id.navigation_by_subject)
+    }
+
     private fun updateFilteredBooks(books: List<BookEntry>) {
         println("Filtered books: ${books.size}")
         books.forEach { book ->
@@ -205,5 +260,12 @@ class HomeFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("filterTop", currentFilterTop)
+        outState.putString("filterMiddle", currentFilterMiddle)
+        outState.putString("filterBottom", currentFilterBottom)
     }
 }

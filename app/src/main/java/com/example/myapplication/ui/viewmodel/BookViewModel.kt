@@ -9,10 +9,35 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private data class SubjectFilter(
+    val top: String = "",
+    val middle: String = "",
+    val bottom: String = ""
+)
 
 class BookViewModel(private val repository: BookRepository) : ViewModel() {
     val allBooks: LiveData<List<BookEntry>> = repository.allBooks
-    var filteredBooks: LiveData<List<BookEntry>> = allBooks
+    private val activeFilter = MutableLiveData(SubjectFilter())
+    val filteredBooks: LiveData<List<BookEntry>> = MediatorLiveData<List<BookEntry>>().apply {
+        fun publishFilteredBooks() {
+            val books = allBooks.value.orEmpty()
+            val filter = activeFilter.value ?: SubjectFilter()
+
+            value = books.filter { book ->
+                (filter.top.isEmpty() || book.topSubject == filter.top) &&
+                    (filter.middle.isEmpty() || book.middleSubject == filter.middle) &&
+                    (filter.bottom.isEmpty() || book.bottomSubject == filter.bottom)
+            }
+        }
+
+        addSource(allBooks) {
+            publishFilteredBooks()
+        }
+
+        addSource(activeFilter) {
+            publishFilteredBooks()
+        }
+    }
 
     init {
         viewModelScope.launch {
@@ -20,14 +45,7 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
     }
 
     fun filterBooks(filterTop: String, filterMiddle: String, filterBottom: String) {
-        filteredBooks = allBooks.switchMap { books ->
-            val filteredList = books.filter { book ->
-                (filterTop.isEmpty() || book.topSubject == filterTop) &&
-                        (filterMiddle.isEmpty() || book.middleSubject == filterMiddle) &&
-                        (filterBottom.isEmpty() || book.bottomSubject == filterBottom)
-            }
-            MutableLiveData(filteredList)
-        }
+        activeFilter.value = SubjectFilter(filterTop, filterMiddle, filterBottom)
     }
 
     suspend fun addBook(book: BookEntry): Long {
