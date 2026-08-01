@@ -37,4 +37,20 @@ class BookRepository(private val bookDao: BookDao) {
     fun getAllSubjectsUsage(): LiveData<List<dao.SubjectUsage>> {
         return bookDao.getAllSubjectsUsage()
     }
+
+    fun getAllTopSubjects(filterMiddle : String, filterBottom : String): LiveData<List<dao.SubjectUsage>> {
+        return bookDao.getAllTopSubjects(filterMiddle, filterBottom)
+    }
+
+    fun getAllMiddleSubjects(filterTop : String, filterBottom : String): LiveData<List<dao.SubjectUsage>> {
+        return bookDao.getAllMiddleSubjects(filterTop, filterBottom)
+    }
+
+    fun getAllBottomSubjects(filterTop : String, filterBottom : String): LiveData<List<dao.SubjectUsage>> {
+        return bookDao.getAllBottomSubjects(filterTop, filterBottom)
+    }
+
+    fun getGroupedSubjects(): LiveData<List<dao.GroupedSubject>> {
+        return bookDao.getGroupedSubjects()
+    }
 }

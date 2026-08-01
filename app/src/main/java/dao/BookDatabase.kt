@@ -9,6 +9,11 @@ data class SubjectUsage(
     val count: Int
 )
 
+data class GroupedSubject(
+    val subjects: String,
+    val count: Int
+)
+
 @Dao
 interface BookDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -42,5 +47,47 @@ interface BookDao {
     ORDER BY count DESC
 """)
     fun getAllSubjectsUsage(): LiveData<List<SubjectUsage>>
+
+
+    @Query("""
+    SELECT topSubject AS subjectName, COUNT(*) as count
+    FROM books
+    WHERE (:filterMiddle IS NULL OR :filterMiddle = '' OR middleSubject = :filterMiddle)
+      AND (:filterBottom IS NULL OR :filterBottom = '' OR bottomSubject = :filterBottom)
+    GROUP BY topSubject
+    ORDER BY count DESC
+    """)
+    fun getAllTopSubjects(filterMiddle : String, filterBottom : String): LiveData<List<SubjectUsage>>
+
+    @Query("""
+    SELECT middleSubject AS subjectName, COUNT(*) as count
+    FROM books
+    WHERE (:filterTop IS NULL OR :filterTop = '' OR topSubject = :filterTop)
+      AND (:filterBottom IS NULL OR :filterBottom = '' OR bottomSubject = :filterBottom)
+    GROUP BY middleSubject
+    ORDER BY count DESC
+    """)
+    fun getAllMiddleSubjects(filterTop : String, filterBottom : String): LiveData<List<SubjectUsage>>
+
+    @Query("""
+    SELECT bottomSubject AS subjectName, COUNT(*) as count
+    FROM books
+    WHERE (:filterTop IS NULL OR :filterTop = '' OR topSubject = :filterTop)
+      AND (:filterMiddle IS NULL OR :filterMiddle = '' OR middleSubject = :filterMiddle)
+    GROUP BY bottomSubject
+    ORDER BY count DESC
+    """)
+    fun getAllBottomSubjects(filterTop : String, filterMiddle : String): LiveData<List<SubjectUsage>>
+
+
+    @Query("""
+    SELECT
+        (topSubject || CHAR(10) || CHAR(9) || CHAR(9) || CHAR(9) || CHAR(9) || middleSubject || CHAR(10) || CHAR(9) || CHAR(9) || CHAR(9) || CHAR(9) || CHAR(9) || CHAR(9) || CHAR(9) || CHAR(9) || bottomSubject) AS subjects,
+        COUNT(*) as count
+    FROM books
+    GROUP BY topSubject, middleSubject, bottomSubject
+    ORDER BY count DESC
+""")
+    fun getGroupedSubjects(): LiveData<List<GroupedSubject>>
 
 }

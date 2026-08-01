@@ -3,6 +3,7 @@ package com.example.myapplication.ui.viewmodel
 import entities.BookEntry
 import com.example.myapplication.data.repository.BookRepository
 import androidx.lifecycle.*
+import dao.GroupedSubject
 import dao.SubjectUsage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -18,21 +19,14 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
         }
     }
 
-    fun filterBooks(selectedSubjects: List<String>) {
-        filteredBooks = if (selectedSubjects.isEmpty()) {
-            allBooks
-        } else {
-            allBooks.switchMap() { books ->
-                println("BookViewModel: Filtering not enabled yet -- returning all books")
-                allBooks
-//                books.filter {
-//                    it.subjects.any { subject ->
-//                        selectedSubjects.contains(subject.subjectName)
-//                    }
-//                }.let {
-//                    MutableLiveData(it)
-//                }
+    fun filterBooks(filterTop: String, filterMiddle: String, filterBottom: String) {
+        filteredBooks = allBooks.switchMap { books ->
+            val filteredList = books.filter { book ->
+                (filterTop.isEmpty() || book.topSubject == filterTop) &&
+                        (filterMiddle.isEmpty() || book.middleSubject == filterMiddle) &&
+                        (filterBottom.isEmpty() || book.bottomSubject == filterBottom)
             }
+            MutableLiveData(filteredList)
         }
     }
 
@@ -64,5 +58,27 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
 
     fun getAllSubjects() : LiveData<List<SubjectUsage>> {
         return repository.getAllSubjectsUsage()
+    }
+
+    fun getAllTopSubjects(filterMiddle: String, filterBottom: String): LiveData<List<String>> {
+        return repository.getAllTopSubjects(filterMiddle, filterBottom).map { subjectUsages ->
+            subjectUsages.map { it.subjectName }
+        }
+    }
+
+    fun getGroupedSubjects(): LiveData<List<GroupedSubject>> {
+        return repository.getGroupedSubjects()
+    }
+
+    fun getAllMiddleSubjects(filterTop: String, filterBottom: String): LiveData<List<String>> {
+        return repository.getAllMiddleSubjects(filterTop, filterBottom).map { subjectUsages ->
+            subjectUsages.map { it.subjectName }
+        }
+    }
+
+    fun getAllBottomSubjects(filterTop: String, filterMiddle: String): LiveData<List<String>> {
+        return repository.getAllBottomSubjects(filterTop, filterMiddle).map { subjectUsages ->
+            subjectUsages.map { it.subjectName }
+        }
     }
 }

@@ -51,19 +51,18 @@ class HomeFragment : Fragment() {
         val root: View = binding.root
 
         // Get the bookId from the intent extras, if available
-        val filterPassedIn = arguments?.getString("filter") ?: ""
-        if (filterPassedIn.isNotEmpty()) {
-            println("HomeFragment: Filter passed in: $filterPassedIn")
-            bookViewModel.filterBooks(listOf(filterPassedIn))
-            updateFilteredBooks()
+        val filterTop = arguments?.getString("filterTop") ?: ""
+        val filterBottom = arguments?.getString("filterBottom") ?: ""
+        val filterMiddle = arguments?.getString("filterMiddle") ?: ""
+        if (filterTop.isNotEmpty() || filterMiddle.isNotEmpty() || filterBottom.isNotEmpty()){
+            println("HomeFragment: Filters passed in: $filterTop, $filterMiddle, $filterBottom")
+            bookViewModel.filterBooks(filterTop, filterMiddle, filterBottom)
         }
         else
         {
             println("HomeFragment: No filter passed in, showing all books")
-            bookViewModel.filterBooks(emptyList()) // Show all books
-            updateFilteredBooks()
+            bookViewModel.filterBooks("","", "") // Show all books
         }
-        arguments = null // Clear the arguments to prevent re-filtering on fragment recreation
 
         bookAdapter = BookAdapter { selectedBook, position ->
             val intent = Intent(requireContext(), BookDetails::class.java).apply {
@@ -78,9 +77,7 @@ class HomeFragment : Fragment() {
         }
 
         bookViewModel.filteredBooks.observe(viewLifecycleOwner) { books ->
-//            println("HomeFragment Observed books: ${books.size}")
-//            val bookEntries = books.map { it.book }.sortedBy { it.title.lowercase() }
-//            bookAdapter.submitList(bookEntries)
+            updateFilteredBooks(books)
         }
 
         ItemTouchHelper(itemTouchHelperCallback).attachToRecyclerView(binding.recyclerView)
@@ -94,8 +91,6 @@ class HomeFragment : Fragment() {
             println("Filter Book Button Clicked")
             showSelectSubjectDialog()
         }
-
-
 
         return root
     }
@@ -197,16 +192,14 @@ class HomeFragment : Fragment() {
 //        }
     }
 
-    private fun updateFilteredBooks() {
-        bookViewModel.filteredBooks.observe(viewLifecycleOwner) { books ->
-            println("Filtered books: ${books.size}")
-            books.forEach { book ->
-                println("Book: ${book.title}, Subjects: ${book.subjects.joinToString()}")
-            }
-            val bookEntries = books.sortedBy { it.title.lowercase() }
-            bookAdapter.submitList(bookEntries) // Update the adapter with filtered books
-            bookAdapter.notifyDataSetChanged()
+    private fun updateFilteredBooks(books: List<BookEntry>) {
+        println("Filtered books: ${books.size}")
+        books.forEach { book ->
+            println("Book: ${book.title}, Subjects: ${book.subjects.joinToString()}")
         }
+        val bookEntries = books.sortedBy { it.title.lowercase() }
+        bookAdapter.submitList(bookEntries) // Update the adapter with filtered books
+     //   bookAdapter.notifyDataSetChanged()
     }
 
     override fun onDestroyView() {
