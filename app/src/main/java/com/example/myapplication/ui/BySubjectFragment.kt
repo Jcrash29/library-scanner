@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myapplication.R
@@ -18,7 +17,6 @@ import com.example.myapplication.databinding.FragmentBySubjectBinding
 import com.example.myapplication.ui.main.GroupedSubjectDisplay
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.example.myapplication.ui.viewmodel.BookViewModelFactory
-import kotlinx.coroutines.launch
 import com.example.myapplication.ui.main.GroupedSubjectsAdapter
 import dao.GroupedSubject
 
@@ -33,6 +31,7 @@ class BySubjectFragment : Fragment() {
 
     // Declare groupedSubjectsAdapter as a class-level property
     private lateinit var groupedSubjectsAdapter: GroupedSubjectsAdapter
+    private var allGroupedSubjects: List<GroupedSubject> = emptyList()
 
     private lateinit var sharedPreferences: SharedPreferences
     override fun onCreateView(
@@ -106,49 +105,92 @@ class BySubjectFragment : Fragment() {
         }
 
         // Setup the spinners with their specific subject levels.
-        lifecycleScope.launch {
-            bookViewModel.getAllTopSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
-                val updatedList = listOf("NONE") + subjectNames
-                val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
-                spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                binding.spinnerTopSubjectFilter.adapter = spinnerAdapter
-                binding.spinnerTopSubjectFilter.setSelection(updatedList.indexOf(savedTopSubject))
-            }
-
-            bookViewModel.getAllMiddleSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
-                val updatedList = listOf("NONE") + subjectNames
-                val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
-                spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                binding.spinnerMiddleSubjectFilter.adapter = spinnerAdapter
-                binding.spinnerMiddleSubjectFilter.setSelection(updatedList.indexOf(savedMiddleSubject))
-            }
-
-            bookViewModel.getAllBottomSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
-                val updatedList = listOf("NONE") + subjectNames
-                val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
-                spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                binding.BottomSubjectFilter.adapter = spinnerAdapter
-                binding.BottomSubjectFilter.setSelection(updatedList.indexOf(savedBottomSubject))
-            }
+        bookViewModel.getAllTopSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
+            val updatedList = listOf("NONE") + subjectNames
+            val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
+            spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            binding.spinnerTopSubjectFilter.adapter = spinnerAdapter
+            binding.spinnerTopSubjectFilter.setSelection(updatedList.indexOf(savedTopSubject))
         }
+
+        bookViewModel.getAllMiddleSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
+            val updatedList = listOf("NONE") + subjectNames
+            val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
+            spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            binding.spinnerMiddleSubjectFilter.adapter = spinnerAdapter
+            binding.spinnerMiddleSubjectFilter.setSelection(updatedList.indexOf(savedMiddleSubject))
+        }
+
+        bookViewModel.getAllBottomSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
+            val updatedList = listOf("NONE") + subjectNames
+            val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
+            spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            binding.BottomSubjectFilter.adapter = spinnerAdapter
+            binding.BottomSubjectFilter.setSelection(updatedList.indexOf(savedBottomSubject))
+        }
+
+        // Observe grouped subjects once, then filter locally whenever spinner values change.
+        bookViewModel.getGroupedSubjects().observe(viewLifecycleOwner) { groupedSubjects ->
+            allGroupedSubjects = groupedSubjects
+            updateGroupedSubjectsForCurrentSelection()
+        }
+        binding.spinnerTopSubjectFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateGroupedSubjectsForCurrentSelection()
+            }
+
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+
+        binding.spinnerMiddleSubjectFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateGroupedSubjectsForCurrentSelection()
+            }
+
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+
+        binding.BottomSubjectFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateGroupedSubjectsForCurrentSelection()
+            }
+
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+
         // Fetch and display grouped subjects
-        fetchAndDisplayGroupedSubjects()
+        updateGroupedSubjectsForCurrentSelection()
 
         return root
     }
 
-    private fun fetchAndDisplayGroupedSubjects() {
-        lifecycleScope.launch {
-            bookViewModel.getGroupedSubjects().observe(viewLifecycleOwner) { groupedSubjects: List<GroupedSubject> ->
-                val displayList = groupedSubjects.map { groupedSubject: GroupedSubject ->
-                    GroupedSubjectDisplay(
-                        combinedSubjects = groupedSubject.subjects,
-                        count = groupedSubject.count
-                    )
-                }
-                groupedSubjectsAdapter.updateGroupedSubjects(displayList)
-            }
+    private fun updateGroupedSubjectsForCurrentSelection() {
+        val topSubject = binding.spinnerTopSubjectFilter.selectedItem as? String ?: "NONE"
+        val middleSubject = binding.spinnerMiddleSubjectFilter.selectedItem as? String ?: "NONE"
+        val bottomSubject = binding.BottomSubjectFilter.selectedItem as? String ?: "NONE"
+
+        val filteredSubjects = allGroupedSubjects.filter { groupedSubject ->
+            val subjectLevels = groupedSubject.subjects
+                .lines()
+                .map { it.trim() }
+
+            val groupedTop = subjectLevels.getOrNull(0).orEmpty()
+            val groupedMiddle = subjectLevels.getOrNull(1).orEmpty()
+            val groupedBottom = subjectLevels.getOrNull(2).orEmpty()
+
+            (topSubject == "NONE" || groupedTop == topSubject) &&
+                    (middleSubject == "NONE" || groupedMiddle == middleSubject) &&
+                    (bottomSubject == "NONE" || groupedBottom == bottomSubject)
         }
+
+        val displayList = filteredSubjects.map { groupedSubject ->
+            GroupedSubjectDisplay(
+                combinedSubjects = groupedSubject.subjects,
+                count = groupedSubject.count
+            )
+        }
+
+        groupedSubjectsAdapter.updateGroupedSubjects(displayList)
     }
 
 
