@@ -17,10 +17,12 @@ class BookAdapter(private val onItemClick: (BookEntry, Int) -> Unit) :
         RecyclerView.ViewHolder(itemView) {
         private val titleTextView: TextView = itemView.findViewById(R.id.bookTitle)
         private val authorTextView: TextView = itemView.findViewById(R.id.bookAuthor)
+        private val topSubjectTextView: TextView = itemView.findViewById(R.id.bookTopSubject)
 
         fun bind(book: BookEntry, position: Int) {
             titleTextView.text = book.title
             authorTextView.text = book.author
+            topSubjectTextView.text = book.topSubject
             itemView.setOnClickListener { onItemClick(book, position) }
         }
     }

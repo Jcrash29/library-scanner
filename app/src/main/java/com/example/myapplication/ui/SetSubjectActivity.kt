@@ -86,10 +86,15 @@ class SetSubjectActivity : AppCompatActivity() {
         // Set a LayoutManager for the RecyclerView
         binding.currentBookSubjectsRecyclerView.layoutManager = LinearLayoutManager(this)
 
-        //Convert the ArrayList to a list of SubjectUsage with count 0
-        val allSubjectsAndCount = allSubjects.map { subjectName ->
-            SubjectUsage(subjectName, 0)
-        }
+        // Convert to normalized, deduplicated subjects for this book.
+        val allSubjectsAndCount = allSubjects
+            .map { normalizeSubjectName(it) }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .sortedBy { it }
+            .map { subjectName ->
+                SubjectUsage(subjectName, 0)
+            }
 
         // Add each subject to the RecyclerView
         val subjectsAdapter = SubjectsAdapter(allSubjectsAndCount.toMutableList()) { subjectUsage ->
@@ -103,11 +108,24 @@ class SetSubjectActivity : AppCompatActivity() {
         binding.allSubjectsRecyclerView.layoutManager = LinearLayoutManager(this)
 
         allSubjects.observe(this) { subjectUsageList ->
-            val subjectsAdapter = SubjectsAdapter(subjectUsageList.toMutableList()) { subjectUsage ->
+            val deduplicatedSubjectUsageList = subjectUsageList
+                .map { SubjectUsage(normalizeSubjectName(it.subjectName), it.count) }
+                .filter { it.subjectName.isNotEmpty() }
+                .groupBy { it.subjectName }
+                .map { (subjectName, usages) ->
+                    SubjectUsage(subjectName, usages.sumOf { it.count })
+                }
+                .sortedBy { it.subjectName }
+
+            val subjectsAdapter = SubjectsAdapter(deduplicatedSubjectUsageList.toMutableList()) { subjectUsage ->
                 binding.selectedSubjectEditText.setText(subjectUsage)
             }
             binding.allSubjectsRecyclerView.adapter = subjectsAdapter
         }
+    }
+
+    private fun normalizeSubjectName(subject: String): String {
+        return subject.trim().uppercase()
     }
 }
 
