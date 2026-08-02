@@ -24,6 +24,7 @@ import com.example.myapplication.data.database.BookDatabase
 import com.example.myapplication.data.repository.BookRepository
 import com.example.myapplication.databinding.FragmentHomeBinding
 import com.example.myapplication.ui.main.BookAdapter
+import com.example.myapplication.ui.scan.BookScannerLauncher
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.example.myapplication.ui.viewmodel.BookViewModelFactory
 import entities.BookEntry
@@ -32,6 +33,7 @@ import kotlinx.coroutines.launch
 class HomeFragment : Fragment() {
 
     private lateinit var bookAdapter: BookAdapter
+    private lateinit var bookScannerLauncher: BookScannerLauncher
     private lateinit var sharedPreferences: SharedPreferences
     private var currentFilterTop = ""
     private var currentFilterMiddle = ""
@@ -59,6 +61,7 @@ class HomeFragment : Fragment() {
         val root: View = binding.root
 
         sharedPreferences = requireContext().getSharedPreferences("SubjectPreferences", Context.MODE_PRIVATE)
+        bookScannerLauncher = BookScannerLauncher(this, bookViewModel)
 
         currentFilterTop = savedInstanceState?.getString("filterTop") ?: arguments?.getString("filterTop") ?: ""
         currentFilterMiddle = savedInstanceState?.getString("filterMiddle") ?: arguments?.getString("filterMiddle") ?: ""
@@ -86,13 +89,8 @@ class HomeFragment : Fragment() {
         ItemTouchHelper(itemTouchHelperCallback).attachToRecyclerView(binding.recyclerView)
 
         binding.addBookButton.setOnClickListener {
-            println("Add Subject Button Clicked")
-            addManualBook()
-        }
-
-        binding.filterBookButton.setOnClickListener {
-            println("Filter Book Button Clicked")
-            openFilterScreen()
+            println("Scan Book Button Clicked")
+            bookScannerLauncher.startScan()
         }
 
         binding.clearFiltersButton.setOnClickListener {
@@ -133,29 +131,6 @@ class HomeFragment : Fragment() {
                     bookAdapter.notifyItemChanged(viewHolder.adapterPosition) // Reset item so it's not removed visually
                 }
                 .show()
-        }
-    }
-
-    private fun addManualBook() {
-        //Create a new book with no data, and no subjects
-        val newBook = BookEntry(
-            title = "",
-            author = "",
-            lccn = "",
-            location = "",
-            isbn = "",
-            url = "",
-            topSubject = "top",
-            middleSubject = "middle",
-            bottomSubject = "bottom",
-            subjects = emptyList()
-        )
-        lifecycleScope.launch {
-            val bookId = bookViewModel.addBook(newBook).toInt() // Add to database
-            val intent = Intent(requireContext(), BookDetails::class.java).apply {
-                putExtra("bookId", bookId)
-            }
-            startActivity(intent) // Start BookDetails activity
         }
     }
 

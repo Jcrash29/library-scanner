@@ -161,7 +161,14 @@ class LibraryOfCongressSearch {
 
     private fun extractSubjects(element: Element): List<String> {
         val topics = element.select("subject > topic").eachText()
-        return topics
+        return normalizeSubjects(topics)
+    }
+
+    private fun normalizeSubjects(subjects: List<String>): List<String> {
+        return subjects
+            .map { it.trim().uppercase() }
+            .filter { it.isNotEmpty() }
+            .distinct()
     }
 
     private fun extractLCCN(element: Element): String {

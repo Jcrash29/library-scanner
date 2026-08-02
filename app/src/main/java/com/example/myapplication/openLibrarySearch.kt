@@ -141,7 +141,7 @@ class OpenLibrarySearch {
                         for (i in 0 until subjectsArray.length()) {
                             subjectsList.add(subjectsArray.getString(i))
                         }
-                        subjectsList
+                        normalizeSubjects(subjectsList)
                     } else {
                         println("No subject field found in the first document")
                         emptyList()
@@ -158,5 +158,12 @@ class OpenLibrarySearch {
             println("Error parsing subjects: ${e.message}")
             emptyList()
         }
+    }
+
+    private fun normalizeSubjects(subjects: List<String>): List<String> {
+        return subjects
+            .map { it.trim().uppercase() }
+            .filter { it.isNotEmpty() }
+            .distinct()
     }
 }

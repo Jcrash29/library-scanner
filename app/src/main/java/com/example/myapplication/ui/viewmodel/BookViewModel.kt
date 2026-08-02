@@ -84,6 +84,10 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
         }
     }
 
+    fun getAllTopSubjectUsage(filterMiddle: String, filterBottom: String): LiveData<List<SubjectUsage>> {
+        return repository.getAllTopSubjects(filterMiddle, filterBottom)
+    }
+
     fun getGroupedSubjects(): LiveData<List<GroupedSubject>> {
         return repository.getGroupedSubjects()
     }
@@ -94,9 +98,17 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
         }
     }
 
+    fun getAllMiddleSubjectUsage(filterTop: String, filterBottom: String): LiveData<List<SubjectUsage>> {
+        return repository.getAllMiddleSubjects(filterTop, filterBottom)
+    }
+
     fun getAllBottomSubjects(filterTop: String, filterMiddle: String): LiveData<List<String>> {
         return repository.getAllBottomSubjects(filterTop, filterMiddle).map { subjectUsages ->
             subjectUsages.map { it.subjectName }
         }
+    }
+
+    fun getAllBottomSubjectUsage(filterTop: String, filterMiddle: String): LiveData<List<SubjectUsage>> {
+        return repository.getAllBottomSubjects(filterTop, filterMiddle)
     }
 }

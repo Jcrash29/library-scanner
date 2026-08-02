@@ -31,6 +31,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
 class BookDetails : AppCompatActivity() {
+    companion object {
+        private const val KEY_DRAFT_TITLE = "draft_title"
+        private const val KEY_DRAFT_AUTHOR = "draft_author"
+        private const val KEY_DRAFT_TOP_SUBJECT = "draft_top_subject"
+        private const val KEY_DRAFT_MIDDLE_SUBJECT = "draft_middle_subject"
+        private const val KEY_DRAFT_BOTTOM_SUBJECT = "draft_bottom_subject"
+    }
+
     private lateinit var binding: ActivityBookDetailsBinding
 
     private lateinit var subjectsRecyclerView: RecyclerView
@@ -58,6 +66,22 @@ class BookDetails : AppCompatActivity() {
         val middleSubjectButton: Button = binding.middleSubjectButton
         val bottomSubjectButton: Button = binding.bottomSubjectButton
 
+        val hasDraftState = savedInstanceState?.containsKey(KEY_DRAFT_TITLE) == true ||
+            savedInstanceState?.containsKey(KEY_DRAFT_AUTHOR) == true
+
+        if (savedInstanceState != null) {
+            titleTextBox.setText(savedInstanceState.getString(KEY_DRAFT_TITLE, ""))
+            authorTextBox.setText(savedInstanceState.getString(KEY_DRAFT_AUTHOR, ""))
+
+            val savedTop = savedInstanceState.getString(KEY_DRAFT_TOP_SUBJECT)
+            val savedMiddle = savedInstanceState.getString(KEY_DRAFT_MIDDLE_SUBJECT)
+            val savedBottom = savedInstanceState.getString(KEY_DRAFT_BOTTOM_SUBJECT)
+
+            if (!savedTop.isNullOrEmpty()) topSubjectButton.text = savedTop
+            if (!savedMiddle.isNullOrEmpty()) middleSubjectButton.text = savedMiddle
+            if (!savedBottom.isNullOrEmpty()) bottomSubjectButton.text = savedBottom
+        }
+
         /* Extract the parcelable data that was passed in */
         val bookId = intent.getIntExtra("bookId", -1)
 
@@ -74,8 +98,10 @@ class BookDetails : AppCompatActivity() {
             book?.let {
                 println("BookDetails: Book ID: ${book.bookId}, Title: ${book.title}, Author: ${book.author}")
                 bookEntry = book // Assign the fetched book to the property
-                titleTextBox.setText(book.title)
-                authorTextBox.setText(book.author)
+                if (!hasDraftState) {
+                    titleTextBox.setText(book.title)
+                    authorTextBox.setText(book.author)
+                }
                 topSubjectButton.text = book.topSubject
                 middleSubjectButton.text = book.middleSubject
                 bottomSubjectButton.text = book.bottomSubject
@@ -248,5 +274,14 @@ class BookDetails : AppCompatActivity() {
         }
         // Call the superclass method to handle the default behavior
         super.onBackPressed()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_DRAFT_TITLE, binding.titleTextBox.text?.toString().orEmpty())
+        outState.putString(KEY_DRAFT_AUTHOR, binding.authorTextBox.text?.toString().orEmpty())
+        outState.putString(KEY_DRAFT_TOP_SUBJECT, binding.topSubjectButton.text?.toString().orEmpty())
+        outState.putString(KEY_DRAFT_MIDDLE_SUBJECT, binding.middleSubjectButton.text?.toString().orEmpty())
+        outState.putString(KEY_DRAFT_BOTTOM_SUBJECT, binding.bottomSubjectButton.text?.toString().orEmpty())
     }
 }

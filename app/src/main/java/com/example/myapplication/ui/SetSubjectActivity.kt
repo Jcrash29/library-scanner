@@ -40,11 +40,13 @@ class SetSubjectActivity : AppCompatActivity() {
         val currentSubject = intent.getStringExtra("currentSubject") // Current subject name
         val thisBooksSubjects = intent.getStringArrayListExtra("allSubjects") // List of all subjects
 
-        val allSubjects = bookViewModel.getAllSubjects()
-
-        if(allSubjects != null) {
-            initializeRecyclerViewForAllBooks(allSubjects)
+        val subjectsForType: LiveData<List<SubjectUsage>> = when (subjectType) {
+            "TOP" -> bookViewModel.getAllTopSubjectUsage("", "")
+            "MIDDLE" -> bookViewModel.getAllMiddleSubjectUsage("", "")
+            "BOTTOM" -> bookViewModel.getAllBottomSubjectUsage("", "")
+            else -> bookViewModel.getAllSubjects()
         }
+        initializeRecyclerViewForAllBooks(subjectsForType)
 
         // Get the edit text box: selectedSubjectEditText
         val selectedSubjectEditText = binding.selectedSubjectEditText
@@ -59,8 +61,10 @@ class SetSubjectActivity : AppCompatActivity() {
         // Set up listeners for buttons
         binding.acceptButton.setOnClickListener {
             // Handle Accept button click
+            val selectedSubject = selectedSubjectEditText.text.toString().uppercase()
+            selectedSubjectEditText.setText(selectedSubject)
             val resultIntent = Intent().apply {
-                putExtra("selectedSubject", selectedSubjectEditText.text.toString())
+                putExtra("selectedSubject", selectedSubject)
                 putExtra("subjectType", subjectType)
             }
             setResult(RESULT_OK, resultIntent)
@@ -95,10 +99,10 @@ class SetSubjectActivity : AppCompatActivity() {
         binding.currentBookSubjectsRecyclerView.adapter = subjectsAdapter
     }
 
-    private fun initializeRecyclerViewForAllBooks(allSubjectsAndCount: LiveData<List<SubjectUsage>>) {
+    private fun initializeRecyclerViewForAllBooks(allSubjects: LiveData<List<SubjectUsage>>) {
         binding.allSubjectsRecyclerView.layoutManager = LinearLayoutManager(this)
 
-        allSubjectsAndCount.observe(this) { subjectUsageList ->
+        allSubjects.observe(this) { subjectUsageList ->
             val subjectsAdapter = SubjectsAdapter(subjectUsageList.toMutableList()) { subjectUsage ->
                 binding.selectedSubjectEditText.setText(subjectUsage)
             }

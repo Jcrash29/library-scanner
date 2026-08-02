@@ -79,17 +79,4 @@
         app:layout_constraintBottom_toBottomOf="@+id/recyclerView"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/filterBookButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end|top"
-        android:layout_margin="16dp"
-        android:layout_marginTop="23dp"
-        android:layout_marginEnd="20dp"
-        android:contentDescription="Filter Books"
-        android:src="@drawable/baseline_filter_list_24"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/filterSummarySection" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>

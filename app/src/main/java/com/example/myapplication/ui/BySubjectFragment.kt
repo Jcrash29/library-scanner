@@ -109,7 +109,7 @@ class BySubjectFragment : Fragment() {
 
         // Setup the spinners with their specific subject levels.
         bookViewModel.getAllTopSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
-            val updatedList = listOf("NONE") + subjectNames
+            val updatedList = listOf("NONE") + subjectNames.sortedBy { it.lowercase() }
             val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
             spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             binding.spinnerTopSubjectFilter.adapter = spinnerAdapter
@@ -117,7 +117,7 @@ class BySubjectFragment : Fragment() {
         }
 
         bookViewModel.getAllMiddleSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
-            val updatedList = listOf("NONE") + subjectNames
+            val updatedList = listOf("NONE") + subjectNames.sortedBy { it.lowercase() }
             val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
             spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             binding.spinnerMiddleSubjectFilter.adapter = spinnerAdapter
@@ -125,7 +125,7 @@ class BySubjectFragment : Fragment() {
         }
 
         bookViewModel.getAllBottomSubjects("", "").observe(viewLifecycleOwner) { subjectNames: List<String> ->
-            val updatedList = listOf("NONE") + subjectNames
+            val updatedList = listOf("NONE") + subjectNames.sortedBy { it.lowercase() }
             val spinnerAdapter = android.widget.ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, updatedList)
             spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             binding.BottomSubjectFilter.adapter = spinnerAdapter
