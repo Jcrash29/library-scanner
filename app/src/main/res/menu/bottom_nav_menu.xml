@@ -7,6 +7,11 @@
         android:title="By Title" />
 
     <item
+        android:id="@+id/navigation_by_author"
+        android:icon="@drawable/newsstand_24dp"
+        android:title="By Author" />
+
+    <item
         android:id="@+id/navigation_notifications"
         android:icon="@drawable/settings_24dp"
         android:title="Settings" />

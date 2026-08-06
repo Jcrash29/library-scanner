@@ -29,4 +29,10 @@
         android:label="BySubjectFragment"
         tools:layout="@layout/fragment_by_subject"/>
 
+    <fragment
+        android:id="@+id/navigation_by_author"
+        android:name="com.example.myapplication.ui.home.ByAuthorFragment"
+        android:label="ByAuthorFragment"
+        tools:layout="@layout/fragment_by_author"/>
+
 </navigation>

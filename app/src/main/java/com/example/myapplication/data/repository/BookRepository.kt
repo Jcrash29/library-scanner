@@ -5,6 +5,7 @@ import dao.BookDao
 import entities.BookEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import dao.AuthorUsage
 
 class BookRepository(private val bookDao: BookDao) {
     val allBooks: LiveData<List<BookEntry>> = bookDao.getAllBooks()
@@ -48,6 +49,10 @@ class BookRepository(private val bookDao: BookDao) {
 
     fun getAllBottomSubjects(filterTop : String, filterBottom : String): LiveData<List<dao.SubjectUsage>> {
         return bookDao.getAllBottomSubjects(filterTop, filterBottom)
+    }
+    
+    fun getAllAuthorsUsage(): LiveData<List<AuthorUsage>> {
+        return bookDao.getAllAuthorsUsage()
     }
 
     fun getGroupedSubjects(): LiveData<List<dao.GroupedSubject>> {

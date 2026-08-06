@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.myapplication.BookDetails
 import com.example.myapplication.LibraryOfCongressSearch
 import com.example.myapplication.OpenLibrarySearch
+import com.example.myapplication.normalizeAuthor
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
@@ -71,20 +72,21 @@ class BookScannerLauncher(
     }
 
     private suspend fun addBookProcess(bookEntry: BookEntry): Int {
-        val isDuplicate = bookViewModel.isDuplicate(bookEntry)
+        val normalizedBookEntry = bookEntry.copy(author = normalizeAuthor(bookEntry.author))
+        val isDuplicate = bookViewModel.isDuplicate(normalizedBookEntry)
 
         return if (isDuplicate) {
-            val userConfirmed = showDuplicateDialog(bookEntry)
+            val userConfirmed = showDuplicateDialog(normalizedBookEntry)
             if (userConfirmed) {
                 withContext(Dispatchers.IO) {
-                    bookViewModel.addBook(bookEntry)
+                    bookViewModel.addBook(normalizedBookEntry)
                 }.toInt()
             } else {
                 -1
             }
         } else {
             withContext(Dispatchers.IO) {
-                bookViewModel.addBook(bookEntry)
+                bookViewModel.addBook(normalizedBookEntry)
             }.toInt()
         }
     }

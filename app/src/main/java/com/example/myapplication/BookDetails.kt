@@ -150,7 +150,7 @@ class BookDetails : AppCompatActivity() {
         saveButton.setOnClickListener {
             val bookEntryUpdated = bookEntry?.copy(
                 title = titleTextBox.text.toString(),
-                author = authorTextBox.text.toString(),
+                author = normalizeAuthor(authorTextBox.text.toString()),
                 topSubject = topSubjectButton.text.toString(),
                 middleSubject = middleSubjectButton.text.toString(),
                 bottomSubject = bottomSubjectButton.text.toString()

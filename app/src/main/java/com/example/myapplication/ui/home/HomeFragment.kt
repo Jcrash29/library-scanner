@@ -38,6 +38,7 @@ class HomeFragment : Fragment() {
     private var currentFilterTop = ""
     private var currentFilterMiddle = ""
     private var currentFilterBottom = ""
+    private var currentFilterAuthor = ""
 
     private val bookViewModel: BookViewModel by viewModels {
         BookViewModelFactory(BookRepository(BookDatabase.getDatabase(requireContext()).bookDao()))
@@ -66,6 +67,13 @@ class HomeFragment : Fragment() {
         currentFilterTop = savedInstanceState?.getString("filterTop") ?: arguments?.getString("filterTop") ?: ""
         currentFilterMiddle = savedInstanceState?.getString("filterMiddle") ?: arguments?.getString("filterMiddle") ?: ""
         currentFilterBottom = savedInstanceState?.getString("filterBottom") ?: arguments?.getString("filterBottom") ?: ""
+        currentFilterAuthor = savedInstanceState?.getString("filterAuthor") ?: arguments?.getString("filterAuthor") ?: ""
+
+        if (currentFilterAuthor.isNotEmpty()) {
+            currentFilterTop = ""
+            currentFilterMiddle = ""
+            currentFilterBottom = ""
+        }
 
         applyCurrentFilters()
         updateFilterSummary()
@@ -185,19 +193,21 @@ class HomeFragment : Fragment() {
             println("HomeFragment: No filter passed in, showing all books")
         }
 
-        bookViewModel.filterBooks(currentFilterTop, currentFilterMiddle, currentFilterBottom)
+        bookViewModel.filterBooks(currentFilterTop, currentFilterMiddle, currentFilterBottom, currentFilterAuthor)
     }
 
     private fun updateFilterSummary() {
         binding.currentFiltersValue.text = listOf(
             "Top: ${currentFilterTop.ifEmpty { "NONE" }}",
             "Middle: ${currentFilterMiddle.ifEmpty { "NONE" }}",
-            "Bottom: ${currentFilterBottom.ifEmpty { "NONE" }}"
+            "Bottom: ${currentFilterBottom.ifEmpty { "NONE" }}",
+            "Author: ${currentFilterAuthor.ifEmpty { "NONE" }}"
         ).joinToString("\n")
 
         val hasActiveFilters = currentFilterTop.isNotEmpty() ||
             currentFilterMiddle.isNotEmpty() ||
-            currentFilterBottom.isNotEmpty()
+            currentFilterBottom.isNotEmpty() ||
+            currentFilterAuthor.isNotEmpty()
 
         binding.clearFiltersButton.isEnabled = hasActiveFilters
     }
@@ -206,11 +216,13 @@ class HomeFragment : Fragment() {
         currentFilterTop = ""
         currentFilterMiddle = ""
         currentFilterBottom = ""
+        currentFilterAuthor = ""
 
         sharedPreferences.edit().apply {
             putString("lastTopSubject", "NONE")
             putString("lastMiddleSubject", "NONE")
             putString("lastBottomSubject", "NONE")
+            putString("lastAuthor", "Unknown author")
             apply()
         }
 
@@ -242,5 +254,6 @@ class HomeFragment : Fragment() {
         outState.putString("filterTop", currentFilterTop)
         outState.putString("filterMiddle", currentFilterMiddle)
         outState.putString("filterBottom", currentFilterBottom)
+        outState.putString("filterAuthor", currentFilterAuthor)
     }
 }

@@ -3,6 +3,7 @@ package com.example.myapplication.ui.viewmodel
 import entities.BookEntry
 import com.example.myapplication.data.repository.BookRepository
 import androidx.lifecycle.*
+import dao.AuthorUsage
 import dao.GroupedSubject
 import dao.SubjectUsage
 import kotlinx.coroutines.Dispatchers
@@ -12,7 +13,8 @@ import kotlinx.coroutines.withContext
 private data class SubjectFilter(
     val top: String = "",
     val middle: String = "",
-    val bottom: String = ""
+    val bottom: String = "",
+    val author: String = ""
 )
 
 class BookViewModel(private val repository: BookRepository) : ViewModel() {
@@ -26,7 +28,8 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
             value = books.filter { book ->
                 (filter.top.isEmpty() || book.topSubject == filter.top) &&
                     (filter.middle.isEmpty() || book.middleSubject == filter.middle) &&
-                    (filter.bottom.isEmpty() || book.bottomSubject == filter.bottom)
+                    (filter.bottom.isEmpty() || book.bottomSubject == filter.bottom) &&
+                    (filter.author.isEmpty() || book.author == filter.author)
             }
         }
 
@@ -44,8 +47,8 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
         }
     }
 
-    fun filterBooks(filterTop: String, filterMiddle: String, filterBottom: String) {
-        activeFilter.value = SubjectFilter(filterTop, filterMiddle, filterBottom)
+    fun filterBooks(filterTop: String, filterMiddle: String, filterBottom: String, filterAuthor: String = "") {
+        activeFilter.value = SubjectFilter(filterTop, filterMiddle, filterBottom, filterAuthor)
     }
 
     suspend fun addBook(book: BookEntry): Long {
@@ -110,5 +113,9 @@ class BookViewModel(private val repository: BookRepository) : ViewModel() {
 
     fun getAllBottomSubjectUsage(filterTop: String, filterMiddle: String): LiveData<List<SubjectUsage>> {
         return repository.getAllBottomSubjects(filterTop, filterMiddle)
+    }
+
+    fun getAllAuthorsUsage(): LiveData<List<AuthorUsage>> {
+        return repository.getAllAuthorsUsage()
     }
 }

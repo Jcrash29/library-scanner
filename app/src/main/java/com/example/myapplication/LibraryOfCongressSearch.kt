@@ -1,6 +1,7 @@
 package com.example.myapplication
 
 import entities.BookEntry
+import com.example.myapplication.normalizeAuthor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
@@ -46,7 +47,7 @@ class LibraryOfCongressSearch {
                 val firstRecord = records.first() ?: Element("N/a")
 
                 val bookEntry = BookEntry(
-                    author = extractAuthor(firstRecord),
+                    author = normalizeAuthor(extractAuthor(firstRecord)),
                     title = extractTitle(firstRecord),
                     lccn = extractLCCN(firstRecord),
                     location = "Not Set",
@@ -128,10 +129,6 @@ class LibraryOfCongressSearch {
             author = author.dropLast(1)
             println("Author  after: $author")
         }
-
-        //Standardize the string by setting ONLY the first letters to capital
-        author.split(" ")
-            .joinToString(" ") { it.lowercase().replaceFirstChar { char -> char.uppercase() } }
 
         return author
     }

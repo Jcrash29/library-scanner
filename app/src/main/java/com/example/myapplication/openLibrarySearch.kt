@@ -1,6 +1,7 @@
 package com.example.myapplication
 
 import entities.BookEntry
+import com.example.myapplication.normalizeAuthor
 import org.json.JSONObject
 import java.net.URL
 
@@ -26,7 +27,7 @@ class OpenLibrarySearch {
 
             val bookEntry = BookEntry(
                 title = getTitle(jsonResponse),
-                author = getAuthorName(jsonResponse),
+                author = normalizeAuthor(getAuthorName(jsonResponse)),
                 lccn = "unknown",
                 location = "Unknown",
                 isbn = barCode,
@@ -38,7 +39,7 @@ class OpenLibrarySearch {
             )
 
             println("Decoded book from OpenLibrary: ${bookEntry.title} by ${bookEntry.author}")
-            if (bookEntry.title.isEmpty() || bookEntry.author.isEmpty()) {
+                        if (bookEntry.title.isEmpty() || bookEntry.author.isEmpty()) {
               return Result.failure(Exception("No book found"))
             }
 

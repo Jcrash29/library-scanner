@@ -9,6 +9,11 @@ data class SubjectUsage(
     val count: Int
 )
 
+data class AuthorUsage(
+    val authorName: String,
+    val count: Int
+)
+
 data class GroupedSubject(
     val subjects: String,
     val count: Int
@@ -78,6 +83,16 @@ interface BookDao {
     ORDER BY count DESC
     """)
     fun getAllBottomSubjects(filterTop : String, filterMiddle : String): LiveData<List<SubjectUsage>>
+
+    @Query("""
+    SELECT
+        COALESCE(NULLIF(TRIM(author), ''), 'Unknown author') AS authorName,
+        COUNT(*) as count
+    FROM books
+    GROUP BY COALESCE(NULLIF(TRIM(author), ''), 'Unknown author')
+    ORDER BY authorName COLLATE NOCASE ASC
+    """)
+    fun getAllAuthorsUsage(): LiveData<List<AuthorUsage>>
 
 
     @Query("""
