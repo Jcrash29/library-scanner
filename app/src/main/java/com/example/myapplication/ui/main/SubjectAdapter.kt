@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.R
-import dao.SubjectUsage
+import com.example.myapplication.data.model.SubjectUsage
 
 class SubjectsAdapter(
     private val subjects: MutableList<SubjectUsage>,

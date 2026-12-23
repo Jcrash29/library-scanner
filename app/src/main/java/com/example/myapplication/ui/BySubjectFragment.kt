@@ -18,7 +18,7 @@ import com.example.myapplication.ui.main.GroupedSubjectDisplay
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.example.myapplication.ui.viewmodel.BookViewModelFactory
 import com.example.myapplication.ui.main.GroupedSubjectsAdapter
-import dao.GroupedSubject
+import com.example.myapplication.data.model.GroupedSubject
 
 class BySubjectFragment : Fragment() {
 

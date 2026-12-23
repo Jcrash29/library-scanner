@@ -1,23 +1,8 @@
-package dao
+package com.example.myapplication.data.database
 
-import entities.BookEntry
+import com.example.myapplication.data.model.BookEntry
 import androidx.lifecycle.LiveData
 import androidx.room.*
-
-data class SubjectUsage(
-    val subjectName: String,
-    val count: Int
-)
-
-data class AuthorUsage(
-    val authorName: String,
-    val count: Int
-)
-
-data class GroupedSubject(
-    val subjects: String,
-    val count: Int
-)
 
 @Dao
 interface BookDao {

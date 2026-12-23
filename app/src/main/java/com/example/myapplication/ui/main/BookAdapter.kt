@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.R
-import entities.BookEntry
+import com.example.myapplication.data.model.BookEntry
 
 //class BookAdapter : RecyclerView.Adapter<BookAdapter.BookViewHolder>() {
 class BookAdapter(private val onItemClick: (BookEntry, Int) -> Unit) :

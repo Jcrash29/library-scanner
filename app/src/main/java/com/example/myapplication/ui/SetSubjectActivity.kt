@@ -18,7 +18,7 @@ import com.example.myapplication.databinding.ActivitySetSubjectBinding
 import com.example.myapplication.ui.main.SubjectsAdapter
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.example.myapplication.ui.viewmodel.BookViewModelFactory
-import dao.SubjectUsage
+import com.example.myapplication.data.model.SubjectUsage
 
 class SetSubjectActivity : AppCompatActivity() {
 

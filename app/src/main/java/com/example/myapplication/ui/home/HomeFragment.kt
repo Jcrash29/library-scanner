@@ -27,7 +27,7 @@ import com.example.myapplication.ui.main.BookAdapter
 import com.example.myapplication.ui.scan.BookScannerLauncher
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.example.myapplication.ui.viewmodel.BookViewModelFactory
-import entities.BookEntry
+import com.example.myapplication.data.model.BookEntry
 import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {

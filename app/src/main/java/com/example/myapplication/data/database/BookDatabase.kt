@@ -1,8 +1,8 @@
 package com.example.myapplication.data.database
 
 import android.content.Context
-import dao.BookDao
-import entities.BookEntry
+import com.example.myapplication.data.database.BookDao
+import com.example.myapplication.data.model.BookEntry
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase

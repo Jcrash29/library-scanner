@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.data.database.BookDatabase
-import entities.BookEntry
+import com.example.myapplication.data.model.BookEntry
 import com.example.myapplication.data.repository.BookRepository
 import com.example.myapplication.databinding.ActivityBookDetailsBinding
 import com.example.myapplication.ui.SetSubjectActivity

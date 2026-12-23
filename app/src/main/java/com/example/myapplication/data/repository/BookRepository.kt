@@ -1,11 +1,11 @@
 package com.example.myapplication.data.repository
 
 import androidx.lifecycle.LiveData
-import dao.BookDao
-import entities.BookEntry
+import com.example.myapplication.data.database.BookDao
+import com.example.myapplication.data.model.BookEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import dao.AuthorUsage
+import com.example.myapplication.data.model.AuthorUsage
 
 class BookRepository(private val bookDao: BookDao) {
     val allBooks: LiveData<List<BookEntry>> = bookDao.getAllBooks()
@@ -35,19 +35,19 @@ class BookRepository(private val bookDao: BookDao) {
             bookDao.update(book)
         }
 
-    fun getAllSubjectsUsage(): LiveData<List<dao.SubjectUsage>> {
+    fun getAllSubjectsUsage(): LiveData<List<com.example.myapplication.data.model.SubjectUsage>> {
         return bookDao.getAllSubjectsUsage()
     }
 
-    fun getAllTopSubjects(filterMiddle : String, filterBottom : String): LiveData<List<dao.SubjectUsage>> {
+    fun getAllTopSubjects(filterMiddle : String, filterBottom : String): LiveData<List<com.example.myapplication.data.model.SubjectUsage>> {
         return bookDao.getAllTopSubjects(filterMiddle, filterBottom)
     }
 
-    fun getAllMiddleSubjects(filterTop : String, filterBottom : String): LiveData<List<dao.SubjectUsage>> {
+    fun getAllMiddleSubjects(filterTop : String, filterBottom : String): LiveData<List<com.example.myapplication.data.model.SubjectUsage>> {
         return bookDao.getAllMiddleSubjects(filterTop, filterBottom)
     }
 
-    fun getAllBottomSubjects(filterTop : String, filterBottom : String): LiveData<List<dao.SubjectUsage>> {
+    fun getAllBottomSubjects(filterTop : String, filterBottom : String): LiveData<List<com.example.myapplication.data.model.SubjectUsage>> {
         return bookDao.getAllBottomSubjects(filterTop, filterBottom)
     }
     
@@ -55,7 +55,7 @@ class BookRepository(private val bookDao: BookDao) {
         return bookDao.getAllAuthorsUsage()
     }
 
-    fun getGroupedSubjects(): LiveData<List<dao.GroupedSubject>> {
+    fun getGroupedSubjects(): LiveData<List<com.example.myapplication.data.model.GroupedSubject>> {
         return bookDao.getGroupedSubjects()
     }
 }

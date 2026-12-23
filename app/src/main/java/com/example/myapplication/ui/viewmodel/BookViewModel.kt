@@ -1,11 +1,11 @@
 package com.example.myapplication.ui.viewmodel
 
-import entities.BookEntry
+import com.example.myapplication.data.model.BookEntry
 import com.example.myapplication.data.repository.BookRepository
 import androidx.lifecycle.*
-import dao.AuthorUsage
-import dao.GroupedSubject
-import dao.SubjectUsage
+import com.example.myapplication.data.model.AuthorUsage
+import com.example.myapplication.data.model.GroupedSubject
+import com.example.myapplication.data.model.SubjectUsage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

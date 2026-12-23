@@ -16,7 +16,7 @@ import com.example.myapplication.normalizeAuthor
 import com.example.myapplication.ui.viewmodel.BookViewModel
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import entities.BookEntry
+import com.example.myapplication.data.model.BookEntry
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

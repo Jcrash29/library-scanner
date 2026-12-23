@@ -1,6 +1,6 @@
 package com.example.myapplication
 
-import entities.BookEntry
+import com.example.myapplication.data.model.BookEntry
 import com.example.myapplication.normalizeAuthor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
