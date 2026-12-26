@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="com.example.myapplication.ui.home.BySubjectFragment">
+    tools:context="com.jcrash.lspace.ui.home.BySubjectFragment">
 
     <!-- Top Subject Filter Spinner -->
     <Spinner

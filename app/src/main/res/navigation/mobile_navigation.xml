@@ -7,31 +7,31 @@
 
     <fragment
         android:id="@+id/navigation_home"
-        android:name="com.example.myapplication.ui.home.HomeFragment"
+        android:name="com.jcrash.lspace.ui.home.HomeFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home" />
 
     <fragment
         android:id="@+id/navigation_dashboard"
-        android:name="com.example.myapplication.ui.dashboard.DashboardFragment"
+        android:name="com.jcrash.lspace.ui.dashboard.DashboardFragment"
         android:label="@string/title_dashboard"
         tools:layout="@layout/fragment_dashboard" />
 
     <fragment
         android:id="@+id/navigation_notifications"
-        android:name="com.example.myapplication.ui.notifications.NotificationsFragment"
+        android:name="com.jcrash.lspace.ui.notifications.NotificationsFragment"
         android:label="@string/title_notifications"
         tools:layout="@layout/fragment_notifications" />
 
     <fragment
         android:id="@+id/navigation_by_subject"
-        android:name="com.example.myapplication.ui.home.BySubjectFragment"
+        android:name="com.jcrash.lspace.ui.home.BySubjectFragment"
         android:label="BySubjectFragment"
         tools:layout="@layout/fragment_by_subject"/>
 
     <fragment
         android:id="@+id/navigation_by_author"
-        android:name="com.example.myapplication.ui.home.ByAuthorFragment"
+        android:name="com.jcrash.lspace.ui.home.ByAuthorFragment"
         android:label="ByAuthorFragment"
         tools:layout="@layout/fragment_by_author"/>
 
