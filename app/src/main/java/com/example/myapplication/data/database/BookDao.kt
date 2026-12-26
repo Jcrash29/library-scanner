@@ -1,6 +1,9 @@
 package com.example.myapplication.data.database
 
+import com.example.myapplication.data.model.AuthorUsage
 import com.example.myapplication.data.model.BookEntry
+import com.example.myapplication.data.model.GroupedSubject
+import com.example.myapplication.data.model.SubjectUsage
 import androidx.lifecycle.LiveData
 import androidx.room.*
 
