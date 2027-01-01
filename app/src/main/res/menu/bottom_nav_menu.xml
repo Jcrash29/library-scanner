@@ -2,6 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/navigation_library"
+        android:icon="@drawable/book_5_24"
+        android:title="Library" />
+
+    <item
         android:id="@+id/navigation_home"
         android:icon="@drawable/newsstand_24dp"
         android:title="By Title" />
